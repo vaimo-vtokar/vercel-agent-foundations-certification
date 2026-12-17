@@ -1,13 +1,14 @@
-import Image from "next/image"
-import Link from "next/link"
-import { ArrowRight } from "lucide-react"
-import { ProductGrid } from "@/components/product-grid"
-import { CategoryShowcase } from "@/components/category-showcase"
-import { PromoBanner } from "@/components/promo-banner"
-import { getProducts } from "@/lib/api"
+import { ArrowRight } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 
-export const dynamic = "force-static"
-export const revalidate = 60
+import { CategoryShowcase } from "@/components/category-showcase";
+import { ProductGrid } from "@/components/product-grid";
+import { PromoBanner } from "@/components/promo-banner";
+import { getProducts } from "@/lib/api";
+
+export const dynamic = "force-static";
+export const revalidate = 60;
 
 export default function HomePage() {
   return (
@@ -16,26 +17,26 @@ export default function HomePage() {
       <FeaturedProducts />
       <CategoryShowcase />
     </>
-  )
+  );
 }
 
 async function FeaturedProducts() {
-  const products = await getProducts({ featured: true, limit: 4 }).catch(
-    () => [],
-  )
-  const hero = products[0]
+  const products = await getProducts({ featured: true, limit: 4 }).catch(() => {
+    return [];
+  });
+  const hero = products[0];
 
   return (
     <>
       <section>
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-16 lg:grid-cols-2 lg:items-center lg:gap-12 lg:py-20">
           <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-            <h1 className="text-pretty text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+            <h1 className="text-4xl font-bold tracking-tight text-pretty text-foreground sm:text-5xl lg:text-6xl">
               Ship It Shop
             </h1>
-            <p className="mt-4 max-w-xl text-balance text-lg text-muted-foreground">
-              Premium merchandise for developers who ship fast. High-quality
-              apparel and accessories for the modern web.
+            <p className="mt-4 max-w-xl text-lg text-balance text-muted-foreground">
+              Premium merchandise for developers who ship fast. High-quality apparel and accessories
+              for the modern web.
             </p>
             <Link
               href="/search"
@@ -61,9 +62,7 @@ async function FeaturedProducts() {
               />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-6">
                 <p className="text-sm font-medium text-white/80">Featured</p>
-                <p className="mt-1 text-lg font-semibold text-white">
-                  {hero.name}
-                </p>
+                <p className="mt-1 text-lg font-semibold text-white">{hero.name}</p>
               </div>
             </Link>
           )}
@@ -72,9 +71,7 @@ async function FeaturedProducts() {
 
       <section className="mx-auto max-w-6xl px-4 py-16">
         <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-semibold text-foreground">
-            Featured Products
-          </h2>
+          <h2 className="text-2xl font-semibold text-foreground">Featured Products</h2>
           <Link
             href="/search"
             className="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
@@ -95,5 +92,5 @@ async function FeaturedProducts() {
         </div>
       </section>
     </>
-  )
+  );
 }

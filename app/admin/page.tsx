@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+
 import { Bot } from "lucide-react";
-import { logoutAction } from "@/lib/admin-actions";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+
 import { AdminAgentChat } from "@/components/admin-agent-chat";
+import { Button } from "@/components/ui/button";
+import { logoutAction } from "@/lib/admin-actions";
 
 export const metadata: Metadata = {
   title: "Store Admin Agent",
@@ -14,10 +16,7 @@ export default function AdminPage() {
     <div className="flex h-screen flex-col">
       <header className="sticky top-0 z-50 w-full border-b border-border bg-background">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-          <Link
-            href="/admin"
-            className="flex items-center gap-2 text-sm font-semibold"
-          >
+          <Link href="/admin" className="flex items-center gap-2 text-sm font-semibold">
             <Bot className="h-5 w-5" aria-hidden="true" />
             <span>Store Admin Agent</span>
           </Link>

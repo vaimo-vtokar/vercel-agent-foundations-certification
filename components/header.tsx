@@ -1,5 +1,6 @@
-import Link from "next/link";
 import { Search } from "lucide-react";
+import Link from "next/link";
+
 import { AgentButton } from "@/components/agent-button";
 import { CartButton } from "@/components/cart-button";
 

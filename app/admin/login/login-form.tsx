@@ -1,10 +1,11 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
-import { loginAction } from "@/lib/admin-actions";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { loginAction } from "@/lib/admin-actions";
 
 interface LoginFormProps {
   hasError: boolean;
@@ -21,12 +22,12 @@ export function LoginForm({ hasError }: LoginFormProps) {
           type="password"
           autoComplete="current-password"
           required
+          // Single-purpose login page: focusing the only field is the expected UX.
+          // oxlint-disable-next-line jsx-a11y/no-autofocus
           autoFocus
         />
       </div>
-      {hasError && (
-        <p className="text-sm text-destructive">Incorrect password.</p>
-      )}
+      {hasError && <p className="text-sm text-destructive">Incorrect password.</p>}
       <SubmitButton />
     </form>
   );
@@ -34,6 +35,7 @@ export function LoginForm({ hasError }: LoginFormProps) {
 
 function SubmitButton() {
   const { pending } = useFormStatus();
+
   return (
     <Button type="submit" disabled={pending}>
       {pending ? "Signing in…" : "Sign in"}

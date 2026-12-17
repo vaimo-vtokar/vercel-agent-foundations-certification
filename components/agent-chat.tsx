@@ -1,5 +1,7 @@
 "use client";
 
+import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
+
 /**
  * Welcome! This is the chat panel you will edit for the workshop!
  *
@@ -11,6 +13,7 @@
  * Workshop docs: https://ship-sf-agent-foundations-docs.vercel.app/docs/chat-agent
  */
 import { useState } from "react";
+
 import {
   Conversation,
   ConversationContent,
@@ -20,7 +23,6 @@ import {
   PromptInput,
   PromptInputBody,
   PromptInputFooter,
-  type PromptInputMessage,
   PromptInputSubmit,
   PromptInputTextarea,
   PromptInputTools,
@@ -29,7 +31,7 @@ import {
 export function AgentChat() {
   const [input, setInput] = useState("");
 
-  const handleSubmit = (message: PromptInputMessage) => {};
+  const handleSubmit = (_message: PromptInputMessage) => {};
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -43,7 +45,9 @@ export function AgentChat() {
           <PromptInputBody>
             <PromptInputTextarea
               value={input}
-              onChange={(e) => setInput(e.currentTarget.value)}
+              onChange={(e) => {
+                return setInput(e.currentTarget.value);
+              }}
               placeholder="Ask the agent"
             />
           </PromptInputBody>

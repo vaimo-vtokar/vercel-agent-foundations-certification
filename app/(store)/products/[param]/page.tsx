@@ -1,32 +1,38 @@
-import Image from "next/image"
-import Link from "next/link"
-import type { Metadata } from "next"
-import { notFound } from "next/navigation"
-import { ArrowLeft } from "lucide-react"
-import { ApiRequestError, getProductById, getProducts } from "@/lib/api"
-import { formatPrice } from "@/lib/format"
-import { ProductPurchase } from "./product-purchase"
-import { RelatedProducts } from "./related-products"
+import type { Metadata } from "next";
+
+import { ArrowLeft } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { ApiRequestError, getProductById, getProducts } from "@/lib/api";
+import { formatPrice } from "@/lib/format";
+
+import { ProductPurchase } from "./product-purchase";
+import { RelatedProducts } from "./related-products";
 
 interface ProductPageProps {
-  params: Promise<{ param: string }>
+  params: Promise<{ param: string }>;
 }
 
 export async function generateStaticParams() {
   try {
-    const products = await getProducts({ limit: 100 })
-    return products.map((p) => ({ param: p.id }))
+    const products = await getProducts({ limit: 100 });
+
+    return products.map((p) => {
+      return { param: p.id };
+    });
   } catch {
-    return []
+    return [];
   }
 }
 
-export async function generateMetadata({
-  params,
-}: ProductPageProps): Promise<Metadata> {
-  const { param } = await params
+export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
+  const { param } = await params;
+
   try {
-    const product = await getProductById(param)
+    const product = await getProductById(param);
+
     return {
       title: product.name,
       description: product.description,
@@ -34,7 +40,9 @@ export async function generateMetadata({
         type: "website",
         title: product.name,
         description: product.description,
-        images: product.images.map((url) => ({ url })),
+        images: product.images.map((url) => {
+          return { url };
+        }),
       },
       twitter: {
         card: "summary_large_image",
@@ -42,24 +50,28 @@ export async function generateMetadata({
         description: product.description,
         images: product.images,
       },
-    }
+    };
   } catch {
-    return { title: "Product Not Found" }
+    return { title: "Product Not Found" };
   }
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
-  const { param } = await params
+  const { param } = await params;
 
-  let product
+  let product;
+
   try {
-    product = await getProductById(param)
+    product = await getProductById(param);
   } catch (err) {
-    if (err instanceof ApiRequestError && err.status === 404) notFound()
-    throw err
+    if (err instanceof ApiRequestError && err.status === 404) {
+      notFound();
+    }
+
+    throw err;
   }
 
-  const image = product.images[0]
+  const image = product.images[0];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -86,18 +98,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </div>
 
         <div className="flex flex-col">
-          <p className="text-sm capitalize text-muted-foreground">
-            {product.category}
-          </p>
-          <h1 className="mt-1 text-3xl font-bold text-foreground">
-            {product.name}
-          </h1>
+          <p className="text-sm text-muted-foreground capitalize">{product.category}</p>
+          <h1 className="mt-1 text-3xl font-bold text-foreground">{product.name}</h1>
           <p className="mt-4 text-2xl font-semibold text-foreground">
             {formatPrice(product.price, product.currency)}
           </p>
-          <p className="mt-6 leading-relaxed text-muted-foreground">
-            {product.description}
-          </p>
+          <p className="mt-6 leading-relaxed text-muted-foreground">{product.description}</p>
 
           <ProductPurchase product={product} />
         </div>
@@ -105,5 +111,5 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
       <RelatedProducts product={product} />
     </div>
-  )
+  );
 }

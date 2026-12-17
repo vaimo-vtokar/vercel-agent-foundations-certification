@@ -1,9 +1,10 @@
-import Link from "next/link"
-import { Search } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Search } from "lucide-react";
+import Link from "next/link";
+
+import { Button } from "@/components/ui/button";
 
 interface SearchEmptyProps {
-  query: string
+  query: string;
 }
 
 export function SearchEmpty({ query }: SearchEmptyProps) {
@@ -22,5 +23,5 @@ export function SearchEmpty({ query }: SearchEmptyProps) {
         <Link href="/search">Clear filters</Link>
       </Button>
     </div>
-  )
+  );
 }

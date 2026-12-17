@@ -1,40 +1,44 @@
-import type { Metadata } from "next"
-import { ProductGrid } from "@/components/product-grid"
-import { getCategories, getProducts } from "@/lib/api"
-import { SearchEmpty } from "./search-empty"
-import { SearchForm } from "./search-form"
+import type { Metadata } from "next";
+
+import { ProductGrid } from "@/components/product-grid";
+import { getCategories, getProducts } from "@/lib/api";
+
+import { SearchEmpty } from "./search-empty";
+import { SearchForm } from "./search-form";
 
 interface SearchPageProps {
-  searchParams: Promise<{ q?: string; category?: string }>
+  searchParams: Promise<{ q?: string; category?: string }>;
 }
 
 export const metadata: Metadata = {
   title: "Search",
-  description:
-    "Search the full Ship It Shop catalog by name, category, or tag.",
+  description: "Search the full Ship It Shop catalog by name, category, or tag.",
   openGraph: {
     title: "Search | Ship It Shop",
-    description:
-      "Search the full Ship It Shop catalog by name, category, or tag.",
+    description: "Search the full Ship It Shop catalog by name, category, or tag.",
   },
-}
+};
 
-const SEARCH_RESULT_LIMIT = 5
-const DEFAULT_LIMIT = 12
+const SEARCH_RESULT_LIMIT = 5;
+const DEFAULT_LIMIT = 12;
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
-  const { q = "", category = "" } = await searchParams
-  const limit = q.length > 0 ? SEARCH_RESULT_LIMIT : DEFAULT_LIMIT
-  const isSearching = q.length > 0 || category.length > 0
+  const { q = "", category = "" } = await searchParams;
+  const limit = q.length > 0 ? SEARCH_RESULT_LIMIT : DEFAULT_LIMIT;
+  const isSearching = q.length > 0 || category.length > 0;
 
   const [categories, products] = await Promise.all([
-    getCategories().catch(() => []),
+    getCategories().catch(() => {
+      return [];
+    }),
     getProducts({
       search: q || undefined,
       category: category || undefined,
       limit,
-    }).catch(() => []),
-  ])
+    }).catch(() => {
+      return [];
+    }),
+  ]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -44,11 +48,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       </p>
 
       <div className="mt-8">
-        <SearchForm
-          initialQuery={q}
-          initialCategory={category}
-          categories={categories}
-        />
+        <SearchForm initialQuery={q} initialCategory={category} categories={categories} />
 
         {products.length === 0 ? (
           <div className="mt-8">
@@ -71,5 +71,5 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         )}
       </div>
     </div>
-  )
+  );
 }

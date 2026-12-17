@@ -6,8 +6,9 @@
  * Workshop docs: https://ship-sf-agent-foundations-docs.vercel.app/docs/workflow
  */
 
-export const POST = async () =>
-  new Response(
+export const POST = async () => {
+  return new Response(
     "Not implemented yet — finish the Workflows workshop step to enable this route.",
     { status: 501 },
   );
+};

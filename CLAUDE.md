@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-Package manager is **pnpm >= 11** (see `package.json` and `pnpm-lock.yaml`).
+Package manager is **pnpm** (see `package.json` and `pnpm-lock.yaml`).
 
 - `pnpm dev` — start the Next.js dev server on http://localhost:3000
 - `pnpm build` — production build

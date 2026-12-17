@@ -9,8 +9,9 @@
  * Workshop docs: https://ship-sf-agent-foundations-docs.vercel.app/docs/admin-setup
  */
 
-export const POST = async () =>
-  new Response(
+export const POST = async () => {
+  return new Response(
     "Not implemented yet — finish the Admin Agent Setup workshop step to enable this route.",
     { status: 501 },
   );
+};

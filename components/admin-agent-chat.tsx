@@ -1,5 +1,7 @@
 "use client";
 
+import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
+
 /**
  * Welcome! This is the chat panel you will edit for the workshop!
  *
@@ -11,6 +13,7 @@
  * Workshop docs: https://ship-sf-agent-foundations-docs.vercel.app/docs/admin-setup
  */
 import { useState } from "react";
+
 import {
   Conversation,
   ConversationContent,
@@ -20,7 +23,6 @@ import {
   PromptInput,
   PromptInputBody,
   PromptInputFooter,
-  type PromptInputMessage,
   PromptInputSubmit,
   PromptInputTextarea,
   PromptInputTools,
@@ -36,7 +38,7 @@ const SUGGESTIONS = [
 export function AdminAgentChat() {
   const [input, setInput] = useState("");
 
-  const handleSubmit = (message: PromptInputMessage) => {};
+  const handleSubmit = (_message: PromptInputMessage) => {};
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -47,15 +49,17 @@ export function AdminAgentChat() {
 
       <div className="flex flex-col gap-3 border-t p-3">
         <Suggestions>
-          {SUGGESTIONS.map((s) => (
-            <Suggestion key={s} suggestion={s} />
-          ))}
+          {SUGGESTIONS.map((s) => {
+            return <Suggestion key={s} suggestion={s} />;
+          })}
         </Suggestions>
         <PromptInput onSubmit={handleSubmit}>
           <PromptInputBody>
             <PromptInputTextarea
               value={input}
-              onChange={(e) => setInput(e.currentTarget.value)}
+              onChange={(e) => {
+                return setInput(e.currentTarget.value);
+              }}
               placeholder="Ask the admin agent…"
             />
           </PromptInputBody>

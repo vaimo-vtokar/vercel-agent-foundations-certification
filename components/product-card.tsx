@@ -1,15 +1,18 @@
-import Link from "next/link"
-import Image from "next/image"
-import { formatPrice } from "@/lib/format"
-import type { Product } from "@/lib/types"
+import type { Product } from "@/lib/types";
+
+import Image from "next/image";
+import Link from "next/link";
+
+import { formatPrice } from "@/lib/format";
 
 interface ProductCardProps {
-  product: Product
-  priority?: boolean
+  product: Product;
+  priority?: boolean;
 }
 
 export function ProductCard({ product, priority = false }: ProductCardProps) {
-  const image = product.images[0]
+  const image = product.images[0];
+
   return (
     <Link
       href={`/products/${product.id}`}
@@ -34,5 +37,5 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         </p>
       </div>
     </Link>
-  )
+  );
 }
