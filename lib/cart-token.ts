@@ -18,6 +18,10 @@ export async function getOrCreateCartToken(): Promise<string> {
     return existing;
   }
 
+  return createCartToken();
+}
+
+export async function createCartToken(): Promise<string> {
   const { token } = await cartCreate();
   const store = await cookies();
 
