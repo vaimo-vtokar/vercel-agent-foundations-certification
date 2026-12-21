@@ -9,9 +9,15 @@
  * Workshop docs: https://ship-sf-agent-foundations-docs.vercel.app/docs/chat-agent
  */
 
-export const POST = async () => {
-  return new Response(
-    "Not implemented yet — finish the chat-agent workshop step to enable this route.",
-    { status: 501 },
-  );
+import { createAgentUIStreamResponse } from "ai";
+
+import { shoppingAgent } from "@/lib/agent";
+
+export const POST = async (req: Request) => {
+  const { messages } = await req.json();
+
+  return createAgentUIStreamResponse({
+    agent: shoppingAgent,
+    uiMessages: messages,
+  });
 };

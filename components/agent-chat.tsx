@@ -2,6 +2,7 @@
 
 import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
 
+import { useChat } from "@ai-sdk/react";
 /**
  * Welcome! This is the chat panel you will edit for the workshop!
  *
@@ -19,6 +20,7 @@ import {
   ConversationContent,
   ConversationScrollButton,
 } from "@/components/ai-elements/conversation";
+import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import {
   PromptInput,
   PromptInputBody,
@@ -31,12 +33,37 @@ import {
 export function AgentChat() {
   const [input, setInput] = useState("");
 
-  const handleSubmit = (_message: PromptInputMessage) => {};
+  const { messages, error, sendMessage } = useChat();
+  const handleSubmit = (_message: PromptInputMessage) => {
+    sendMessage({ text: input });
+    setInput("");
+  };
+
+  if (error) {
+    return <div>{error.message}</div>;
+  }
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <Conversation className="flex-1">
-        <ConversationContent>{null}</ConversationContent>
+        <ConversationContent>
+          {messages.map((m) => {
+            return m.parts.map((p, i) => {
+              switch (p.type) {
+                case "text":
+                  return (
+                    <Message key={`${m.id}-${i}`} from={m.role}>
+                      <MessageContent>
+                        <MessageResponse>{p.text}</MessageResponse>
+                      </MessageContent>
+                    </Message>
+                  );
+                default:
+                  return null;
+              }
+            });
+          })}
+        </ConversationContent>
         <ConversationScrollButton />
       </Conversation>
 
