@@ -14,7 +14,7 @@ const NETWORK_POLICY = "deny-all";
 const KEEP_LAST_SNAPSHOTS = { count: 1, expiration: 0 };
 
 const SCRIPT_WORKSPACE_DIR = "/vercel/sandbox/workspace";
-const SANDBOX_DATA_DIR = "/vercel/sandbox/memories";
+const SANDBOX_DATA_DIR = `${SCRIPT_WORKSPACE_DIR}/memories`;
 const SANDBOX_DATA_MAX_AGE_MINUTES = 60; // 1 hour
 
 function openSandbox() {
@@ -59,10 +59,10 @@ export async function readSandboxFile(path: string): Promise<string | null> {
 
 export async function runScript(script: string, args: string[] = []) {
   const sandbox = await getAdminSandbox();
+  const inWorkspace = `mkdir -p ${SCRIPT_WORKSPACE_DIR} && cd ${SCRIPT_WORKSPACE_DIR} || exit 1\n${script}`;
   const result = await sandbox.runCommand({
     cmd: "bash",
-    args: ["-o", "pipefail", "-c", script, "bash", ...args],
-    cwd: SCRIPT_WORKSPACE_DIR,
+    args: ["-o", "pipefail", "-c", inWorkspace, "bash", ...args],
     timeoutMs: COMMAND_TIMEOUT_MS,
   });
   const [stdout, stderr] = await Promise.all([result.stdout(), result.stderr()]);

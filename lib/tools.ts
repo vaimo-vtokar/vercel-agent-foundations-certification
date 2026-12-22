@@ -29,6 +29,7 @@ import {
   getProducts,
 } from "./api";
 import { formatPrice } from "./format";
+import { returnToken } from "./return-token";
 import { runCommand, saveToSandbox } from "./sandbox";
 import { returnFlow } from "./workflows/return-flow";
 
@@ -353,6 +354,9 @@ function getReturnBlocker(order: Order): string | null {
 
 const RETURNABLE_STATUSES = new Set<Order["status"]>(["fulfilled", "delivered"]);
 
+// The longest retention that Workflow accepts by default.
+const REPEAT_RETURN_BLOCK = "30 days";
+
 const returnOrderInput = z.object({
   orderId: z
     .string()
@@ -390,14 +394,14 @@ async function returnOrderStep({ orderId, reason }: z.infer<typeof returnOrderIn
 
   try {
     await start(returnFlow, [{ orderId: order.id, items, reason }], {
-      hook: { token: `return:${order.id}` },
+      hook: { token: returnToken(order.id), minRetention: REPEAT_RETURN_BLOCK },
     });
   } catch (err) {
     if (HookConflictError.is(err)) {
       return {
-        status: "already_in_progress" as const,
+        status: "already_requested" as const,
         orderId,
-        message: "A return for this order is already in progress.",
+        message: "A return for this order was already requested. It is in progress or filed.",
       };
     }
 
@@ -550,7 +554,7 @@ async function getReturnsHistoryStep(input: z.infer<typeof getReturnsHistoryInpu
 }
 
 export const getReturnsHistory = tool({
-  description: `List historical returns from the back office within a date range. Each entry includes the items returned, the decision (approved/rejected/needs_info), refund amount in cents (divide by 100 for dollar amounts in your reply), and a summary of the related order. Use this for return triage, refund auditing, or identifying products with high return volumes. History covers ~last 180 days. Summarize the rows in your reply rather than dumping them. All matching rows are saved to dataFile: compute over them with bash.`,
+  description: `List historical returns from the back office within a date range. Each entry includes the items returned, the decision (approved/rejected/needs_info), refund amount in cents, and a summary of the related order. Use this for return triage, refund auditing, or identifying products with high return volumes. History covers ~last 180 days. Summarize the rows in your reply rather than dumping them. All matching rows are saved to dataFile: compute over them with bash.`,
   inputSchema: getReturnsHistoryInput,
   execute: getReturnsHistoryStep,
 });
@@ -671,7 +675,7 @@ async function getSalesAnalyticsStep(input: z.infer<typeof getSalesAnalyticsInpu
 }
 
 export const getSalesAnalytics = tool({
-  description: `Sales totals by product within a date range. Each row reports unitsSold, ordersCount, and revenue in cents (divide by 100 for dollar amounts in your reply). Results are sorted by unitsSold descending. Pair with getReturnsHistory to compute per-product return rates. Sales data covers ~last 180 days. Summarize the rows in your reply rather than dumping them. All matching rows are saved to dataFile: compute over them with bash.`,
+  description: `Sales totals by product within a date range. Each row reports unitsSold, ordersCount, and revenue in cents. Results are sorted by unitsSold descending. Pair with getReturnsHistory to compute per-product return rates. Sales data covers ~last 180 days. Summarize the rows in your reply rather than dumping them. All matching rows are saved to dataFile: compute over them with bash.`,
   inputSchema: getSalesAnalyticsInput,
   execute: getSalesAnalyticsStep,
 });
