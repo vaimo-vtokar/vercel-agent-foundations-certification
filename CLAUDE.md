@@ -9,6 +9,7 @@ Package manager is **pnpm** (see `package.json` and `pnpm-lock.yaml`).
 - `pnpm dev` — start the Next.js dev server on http://localhost:3000
 - `pnpm build` — production build
 - `pnpm start` — serve the production build
+- `pnpm lint` — oxlint with `--fix`; `pnpm format` — oxfmt
 
 There is no test framework wired up.
 
@@ -26,6 +27,7 @@ There is no test framework wired up.
 `.env.local` (gitignored) holds:
 
 - `BYPASS_SECRET` — required. Sent as the `x-vercel-protection-bypass` header on every API call. Must never be exposed to the client (no `NEXT_PUBLIC_` prefix).
+- `VERCEL_OIDC_TOKEN` — from `vercel env pull .env.local`; authenticates AI Gateway and Vercel Sandbox locally. It is short-lived: if both agents fail, pull it again.
 - `API_BASE_URL` — optional. Defaults to `https://vercel-agentic-swag-store-api.vercel.app/api` in `lib/api.ts`.
 
 `.env.example` is the redacted template for new developers.
@@ -42,6 +44,26 @@ The storefront brand is **Ship It Shop** (metadata, header, homepage copy). The 
 - `lib/cart-actions.ts` — `'use server'` actions: `getCartAction`, `addToCartAction`, `updateCartItemAction`, `removeCartItemAction`, `getProductStockAction`. Each cart mutation calls the API and `revalidateTag('cart')`. The first add lazily creates the cart on the server.
 - `lib/format.ts` — `formatPrice(cents, currency)` using `Intl.NumberFormat`. **API prices are integers in cents**, so always pass them through this helper.
 - `components/cart-provider.tsx` — Client `CartProvider` that hydrates the cart on mount by calling `getCartAction()` (so the layout can stay synchronous and routes can be statically rendered). Mutations dispatch through Server Actions inside `startTransition`, with `useOptimistic` for snappy UI.
+
+### Agents
+
+Two separate agents with separate tools, routes, workflows and saved chats. Never give the shopping agent an admin tool.
+
+| | Shopping (header robot icon) | Store admin (`/admin`) |
+| --- | --- | --- |
+| Agent (`lib/agent.ts`) | `createShoppingAgent` | `createAdminAgent` |
+| Tools (`lib/tools.ts`) | `shoppingTools` | `createAdminTools(userId)` |
+| Workflow (`lib/workflows/`) | `chatFlow`, `returnFlow` | `adminChatFlow` |
+| Route | `/api/chat` | `/api/admin/chat` (signed-in only) |
+| UI | `components/agent-chat.tsx` | `components/admin-agent-chat.tsx` |
+
+- Every message starts one workflow run. `[id]/stream` reconnects to it after a refresh; `hooks/use-workflow-chat.ts` keeps the messages and run id in `localStorage`.
+- `lib/workflows/reply.ts` closes every reply and writes a failure code to the stream. `lib/chat-errors.ts` turns the code into text. Agents must stream with `preventClose: true`.
+- `lib/chat-request.ts` checks everything the browser sends (roles, part types, tools, sizes).
+- A `"use step"` function must be declared above the `tool({ execute })` that uses it.
+- `lib/sandbox.ts` — the admin sandbox, without network access. Store data goes to `/tmp/store-data` and is removed after an hour. Never pass secrets into it.
+- `lib/admin-memory.ts` — one memory file per user in `/vercel/sandbox/memories`, at most 5,000 characters. Only `flushMemory` deletes it, and `findPrivateData` blocks secrets and personal data.
+- `returnFlow` runs once per order: the hook token `return:<orderId>` blocks a second one.
 
 ### Caching strategy
 

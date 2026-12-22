@@ -1,17 +1,40 @@
 /**
- * This is where the admin chat API route will live.
- *
- * During the workshop you'll wire this up to the workflow in
- * `lib/workflows/admin-chat-flow.ts` using `start()` from `workflow/api` and
- * `createUIMessageStreamResponse` from `ai`. The chat panel in
- * `components/admin-agent-chat.tsx` posts here once you wire it up with `useChat`.
- *
- * Workshop docs: https://ship-sf-agent-foundations-docs.vercel.app/docs/admin-setup
+ * Admin chat: starts one workflow run per employee message and streams the
+ * reply. Signed-in employees only.
  */
 
-export const POST = async () => {
-  return new Response(
-    "Not implemented yet — finish the Admin Agent Setup workshop step to enable this route.",
-    { status: 501 },
-  );
+import type { AdminAgentUIMessage } from "@/lib/agent";
+
+import { createModelCallToUIChunkTransform } from "@ai-sdk/workflow";
+import { createUIMessageStreamResponse } from "ai";
+import { start } from "workflow/api";
+
+import { getAdminUserId, notSignedIn } from "@/lib/admin-auth";
+import { adminChatErrorMessage } from "@/lib/chat-errors";
+import { readChatMessages } from "@/lib/chat-request";
+import { adminTools } from "@/lib/tools";
+import { adminChatFlow } from "@/lib/workflows/admin-chat-flow";
+
+export const POST = async (req: Request) => {
+  const userId = await getAdminUserId();
+
+  if (!userId) {
+    return notSignedIn();
+  }
+
+  const request = await readChatMessages<AdminAgentUIMessage>(req, adminTools(userId));
+
+  if (!request.ok) {
+    return request.response;
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const run = await start(adminChatFlow, [request.messages, today, userId]);
+
+  return createUIMessageStreamResponse({
+    stream: run.readable.pipeThrough(
+      createModelCallToUIChunkTransform({ onError: adminChatErrorMessage }),
+    ),
+    headers: { "x-workflow-run-id": run.runId },
+  });
 };

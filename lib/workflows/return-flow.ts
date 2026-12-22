@@ -1,5 +1,5 @@
 /**
- * Return workflow.
+ * Storefront Agent Chat Return Order Workflow.
  */
 
 import { FatalError } from "workflow";

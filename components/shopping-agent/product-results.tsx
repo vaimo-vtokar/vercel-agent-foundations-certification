@@ -43,14 +43,16 @@ function ProductRow({ product, actions }: { product: ProductSummary; actions: Ca
       >
         <ProductThumb src={product.image} alt="" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium text-foreground group-hover:underline">
+          <p className="line-clamp-2 text-sm font-medium text-foreground group-hover:underline">
             {product.name}
           </p>
-          <p className="text-xs text-muted-foreground capitalize">{product.category}</p>
+          <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
+            <span className="text-sm font-medium text-foreground tabular-nums">
+              {formatPrice(product.price, product.currency)}
+            </span>
+            <span className="capitalize">{product.category}</span>
+          </p>
         </div>
-        <p className="shrink-0 text-sm font-medium tabular-nums">
-          {formatPrice(product.price, product.currency)}
-        </p>
       </Link>
       <ProductActions productName={product.name} compact {...actions} />
     </li>
