@@ -27,7 +27,11 @@ export function LoginForm({ hasError }: LoginFormProps) {
           autoFocus
         />
       </div>
-      {hasError && <p className="text-sm text-destructive">Incorrect password.</p>}
+      {hasError && (
+        <p role="alert" className="text-sm text-destructive">
+          Incorrect password.
+        </p>
+      )}
       <SubmitButton />
     </form>
   );

@@ -1,22 +1,25 @@
 /**
- * Chat workflow.
+ * Storefront Agent Chat Workflow.
  */
 
-import type { ModelCallStreamPart } from "@ai-sdk/workflow";
 import type { UIMessage } from "ai";
 
 import { convertToModelMessages } from "ai";
-import { getWritable } from "workflow";
 
 import { createShoppingAgent } from "@/lib/agent";
+
+import { withReplyStream } from "./reply";
 
 export async function chatFlow(messages: UIMessage[]) {
   "use workflow";
 
-  const agent = createShoppingAgent();
+  await withReplyStream(async (writable) => {
+    const agent = createShoppingAgent();
 
-  await agent.stream({
-    messages: await convertToModelMessages(messages),
-    writable: getWritable<ModelCallStreamPart>(),
+    await agent.stream({
+      messages: await convertToModelMessages(messages),
+      writable,
+      preventClose: true,
+    });
   });
 }

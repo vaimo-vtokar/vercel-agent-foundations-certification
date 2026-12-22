@@ -34,6 +34,7 @@ interface RequestOptions {
   method?: string;
   body?: unknown;
   cartToken?: string;
+  idempotencyKey?: string;
   cache?: RequestCache;
   next?: { revalidate?: number; tags?: string[] };
 }
@@ -86,7 +87,7 @@ export class ApiRequestError extends Error {
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = "GET", body, cartToken, cache, next } = options;
+  const { method = "GET", body, cartToken, idempotencyKey, cache, next } = options;
 
   const headers: Record<string, string> = {
     "x-vercel-protection-bypass": PROTECTION_BYPASS,
@@ -94,6 +95,10 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 
   if (cartToken) {
     headers["x-cart-token"] = cartToken;
+  }
+
+  if (idempotencyKey) {
+    headers["idempotency-key"] = idempotencyKey;
   }
 
   if (body !== undefined) {
@@ -163,7 +168,7 @@ async function requestWithMeta<T, M>(
   path: string,
   options: RequestOptions = {},
 ): Promise<{ data: T; meta: M }> {
-  const { method = "GET", body, cartToken, cache, next } = options;
+  const { method = "GET", body, cartToken, idempotencyKey, cache, next } = options;
 
   const headers: Record<string, string> = {
     "x-vercel-protection-bypass": PROTECTION_BYPASS,
@@ -171,6 +176,10 @@ async function requestWithMeta<T, M>(
 
   if (cartToken) {
     headers["x-cart-token"] = cartToken;
+  }
+
+  if (idempotencyKey) {
+    headers["idempotency-key"] = idempotencyKey;
   }
 
   if (body !== undefined) {
@@ -250,7 +259,6 @@ export interface GetProductsParams {
 }
 
 export async function getProducts(params: GetProductsParams = {}): Promise<Product[]> {
-  console.log("[getProducts]", params);
   const qs = new URLSearchParams();
 
   if (params.page) {
@@ -290,7 +298,6 @@ export async function getProductById(idOrSlug: string): Promise<Product> {
 }
 
 export async function getCategories(): Promise<Category[]> {
-  console.log("[getCategories]");
   return request<Category[]>("/categories", {
     next: { revalidate: DEFAULT_REVALIDATE, tags: ["categories"] },
   });
@@ -395,10 +402,14 @@ export async function getOrder(id: string): Promise<Order> {
   });
 }
 
-export async function createReturn(input: CreateReturnInput): Promise<Return> {
+export async function createReturn(
+  input: CreateReturnInput,
+  idempotencyKey?: string,
+): Promise<Return> {
   return request<Return>("/returns", {
     method: "POST",
     body: input,
+    idempotencyKey,
     cache: "no-store",
   });
 }
@@ -410,10 +421,14 @@ export async function notifyReturnInProcess(orderId: string): Promise<void> {
   );
 }
 
-export async function preauthorizeRefund(orderId: string): Promise<RefundPreauthorization> {
+export async function preauthorizeRefund(
+  orderId: string,
+  idempotencyKey?: string,
+): Promise<RefundPreauthorization> {
   return request<RefundPreauthorization>("/refunds/preauthorize", {
     method: "POST",
     body: { orderId },
+    idempotencyKey,
     cache: "no-store",
   });
 }

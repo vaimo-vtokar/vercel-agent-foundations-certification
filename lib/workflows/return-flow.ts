@@ -1,8 +1,8 @@
 /**
- * Return workflow.
+ * Storefront Agent Chat Return Order Workflow.
  */
 
-import { FatalError } from "workflow";
+import { createHook, FatalError, getStepMetadata } from "workflow";
 
 import {
   ApiRequestError,
@@ -10,6 +10,7 @@ import {
   notifyReturnInProcess,
   preauthorizeRefund,
 } from "@/lib/api";
+import { returnToken } from "@/lib/return-token";
 
 export interface ReturnRequest {
   orderId: string;
@@ -20,15 +21,23 @@ export interface ReturnRequest {
 export async function returnFlow(request: ReturnRequest) {
   "use workflow";
 
-  await notifyCustomer(request.orderId);
-  const preauthorization = await preauthorize(request.orderId);
-  const filed = await fileReturn(request);
+  const orderLock = createHook({ token: returnToken(request.orderId) });
 
-  return {
-    orderId: request.orderId,
-    returnId: filed.returnId,
-    preauthorizationId: preauthorization.id,
-  };
+  try {
+    await notifyCustomer(request.orderId);
+
+    const preauthorization = await preauthorize(request.orderId);
+    const filed = await fileReturn(request);
+
+    return {
+      orderId: request.orderId,
+      returnId: filed.returnId,
+      preauthorizationId: preauthorization.id,
+    };
+  } catch (err) {
+    orderLock.dispose();
+    throw err;
+  }
 }
 
 function stopIfPermanent(err: unknown): never {
@@ -54,8 +63,10 @@ async function notifyCustomer(orderId: string) {
 async function preauthorize(orderId: string) {
   "use step";
 
+  const { stepId } = getStepMetadata();
+
   try {
-    const preauth = await preauthorizeRefund(orderId);
+    const preauth = await preauthorizeRefund(orderId, stepId);
 
     return { id: preauth.id };
   } catch (err) {
@@ -66,8 +77,10 @@ async function preauthorize(orderId: string) {
 async function fileReturn(request: ReturnRequest) {
   "use step";
 
+  const { stepId } = getStepMetadata();
+
   try {
-    const filed = await createReturn(request);
+    const filed = await createReturn(request, stepId);
 
     return { returnId: filed.id };
   } catch (err) {

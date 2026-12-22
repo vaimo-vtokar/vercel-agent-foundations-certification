@@ -13,7 +13,7 @@ import type { ShoppingAgentUIMessage } from "@/lib/agent";
  *
  * Workshop docs: https://ship-sf-agent-foundations-docs.vercel.app/docs/chat-agent
  */
-import { AlertCircle, Loader2, RotateCcw, SquarePen } from "lucide-react";
+import { Loader2, SquarePen } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -31,6 +31,7 @@ import {
   PromptInputTools,
 } from "@/components/ai-elements/prompt-input";
 import { Suggestion } from "@/components/ai-elements/suggestion";
+import { ChatError } from "@/components/chat-error";
 import {
   hasToolCard,
   isShoppingToolPart,
@@ -184,21 +185,7 @@ export function AgentChat() {
             </div>
           )}
 
-          {error && !isBusy && (
-            <div
-              role="alert"
-              className="flex flex-col gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm"
-            >
-              <div className="flex items-center gap-2 text-destructive">
-                <AlertCircle className="size-4 shrink-0" aria-hidden />
-                <span>Sorry, the assistant could not answer right now. Please try again.</span>
-              </div>
-              <Button size="sm" variant="outline" className="self-start" onClick={handleRegenerate}>
-                <RotateCcw className="size-3.5" aria-hidden />
-                Retry
-              </Button>
-            </div>
-          )}
+          {error && !isBusy && <ChatError error={error} onRetry={handleRegenerate} />}
         </ConversationContent>
         <ConversationScrollButton />
       </Conversation>
